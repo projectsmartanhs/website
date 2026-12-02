@@ -4,15 +4,15 @@
 //
 // Secrets (Edge Functions > Secrets):
 //   GEMINI_API_KEY   (required)  key from aistudio.google.com
-//   GEMINI_MODEL     (optional)  default "gemini-2.5-flash"
-//   GEMINI_FALLBACKS (optional)  comma list tried when the main model is busy; default "gemini-2.5-flash-lite,gemini-2.0-flash"
+//   GEMINI_MODEL     (optional)  default "gemini-3.5-flash-lite"  (gemini-2.5-flash / 2.0-flash were retired by Google)
+//   GEMINI_FALLBACKS (optional)  comma list tried when the main model is busy; default "gemini-2.5-flash-lite,gemini-3.8-flash"
 //   ALLOWED_ORIGIN      (already set for the drive function)
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const ROLES = ["admin", "school_head", "teacher", "staff"];
-const MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
-const FALLBACKS = (Deno.env.get("GEMINI_FALLBACKS") || "gemini-2.5-flash-lite,gemini-2.0-flash")
+const MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
+const FALLBACKS = (Deno.env.get("GEMINI_FALLBACKS") || "gemini-2.5-flash-lite,gemini-3.8-flash")
   .split(",").map((s) => s.trim()).filter(Boolean);
 const MODELS = [...new Set([MODEL, ...FALLBACKS])];
 const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);   // Google says "busy / try again"
@@ -101,15 +101,16 @@ Deno.serve(async (req) => {
         j = await r.json().catch(() => ({}));
         if (r.ok) { ok = true; break outer; }
         lastMsg = j?.error?.message || "";
-        if (!RETRY_STATUS.has(r.status)) break outer;                 // key/quota/format problems won't fix themselves
+        if (r.status === 400 || r.status === 404) continue outer;      // this model name is gone or not accepted: try the next model
+        if (!RETRY_STATUS.has(r.status)) break outer;                 // wrong key / no permission won't fix itself
         await sleep(attempt === 0 ? 900 : 1800);
       }
     }
     if (!ok) {
       if (lastStatus === 429 || lastStatus === 503 || lastStatus === 504 || lastStatus === 500 || lastStatus === 502)
         return json({ error: "The AI service is busy right now. Please try again in a minute." }, 503);
-      if (lastStatus === 400 || lastStatus === 403 || lastStatus === 404)
-        return json({ error: "The AI service rejected the request (" + lastStatus + "). Ask the admin to check the GEMINI_API_KEY and model name." }, 502);
+      if (lastStatus === 400 || lastStatus === 401 || lastStatus === 403 || lastStatus === 404)
+        return json({ error: "The AI service rejected the request (" + lastStatus + "). Ask the admin to check the GEMINI_API_KEY and GEMINI_MODEL secrets. Google said: " + lastMsg.slice(0, 160) }, 502);
       return json({ error: "AI service error: " + (lastMsg || lastStatus) }, 502);
     }
     if (j.promptFeedback?.blockReason) return json({ error: "The AI service could not answer that request. Try rewording it." }, 400);

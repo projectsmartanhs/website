@@ -90,7 +90,7 @@ supabase functions deploy drive
 
 1. **Edge Functions > Deploy a new function > Via Editor**. Name it exactly `assistant`.
 2. Paste the contents of `supabase/functions/assistant/index.ts` and deploy (use **Deploy updates** if it already exists, and replace everything).
-3. In **Edge Functions > Secrets** add `GEMINI_API_KEY` (free key from aistudio.google.com). Optional: `GEMINI_MODEL` (default `gemini-2.5-flash`) and `GEMINI_FALLBACKS` (default `gemini-2.5-flash-lite,gemini-2.0-flash`, tried automatically when Google says the main model is busy).
+3. In **Edge Functions > Secrets** add `GEMINI_API_KEY` (free key from aistudio.google.com). Optional: `GEMINI_MODEL` (default `gemini-3.5-flash-lite`) and `GEMINI_FALLBACKS` (default `gemini-2.5-flash-lite,gemini-3.8-flash`, tried automatically when the main model is busy or retired). If you set `GEMINI_MODEL` earlier to `gemini-2.5-flash` or `gemini-2.0-flash`, delete that secret or change it: Google retired both.
 4. Error 546 or "very busy" means Google or the function was overloaded; this version retries and switches models by itself.
 
 ## Part 4: Publish the website
