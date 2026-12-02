@@ -14,7 +14,7 @@ const html='<div class="g-card"><img class="g-logo" src="logo.png" alt="Alcantar
 '<div class="g-row"><label><input type="checkbox" id="gRem"> Remember me</label><button type="button" class="g-link" id="gForgot">Forgot password?</button></div>'+
 '<div class="g-err" id="gErr" role="alert"></div>'+
 '<button class="g-btn" id="gBtn" type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg> Login</button></form>'+
-'<p class="g-foot">Sign in with the email and password your admin created for you in PROJECT SMART-ANHS.</p></div>';
+'</div>';
 const el=document.createElement("div");el.id="gate";el.innerHTML=html;
 function mount(){document.body.appendChild(el)}
 if(document.body)mount();else document.addEventListener("DOMContentLoaded",mount);
