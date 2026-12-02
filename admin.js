@@ -53,8 +53,12 @@ const TE=[];
 $$("#page-dashboard *,#page-reports *,#page-settings *,.site-footer *,.site-head *,.gov-bar *,.crumb-row *").forEach(el=>{
   if(el.closest("svg,button,select,#topNav,#breadcrumbPage")||["INPUT","LABEL","OPTION","SCRIPT","STYLE","IMG"].includes(el.tagName))return;
   if(el.children.length&&!el.matches(".stat-number"))return;
-  const t=el.textContent.trim();if(!t)return;TE.push({el,key:TE.length+"|"+t.slice(0,40),orig:t});
+  const t=el.textContent.trim();if(!t)return;
+  /* footer web links: the words stay fixed; nobody can edit them, neither the words nor the address. Keep the numbering so saved texts still line up. */
+  if(el.matches(".foot-ext a")){TE.skipped=(TE.skipped||0)+1;TE.push({el:document.createElement("i"),key:TE.length+"|"+t.slice(0,40),orig:t});return}
+  TE.push({el,key:TE.length+"|"+t.slice(0,40),orig:t});
 });
+
 TE.forEach(o=>{
   const el=o.el;if(texts[o.key]!==undefined)el.textContent=texts[o.key];
   el.addEventListener("blur",()=>{if(!isAdmin)return;const t=el.textContent.trim();if(t!==(texts[o.key]??o.orig)){texts[o.key]=t;persist()}});
