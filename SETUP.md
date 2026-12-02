@@ -86,6 +86,13 @@ supabase secrets set GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... GOOGLE_REFRES
 supabase functions deploy drive
 ```
 
+## Part 3b: Deploy the SMART Assistant function
+
+1. **Edge Functions > Deploy a new function > Via Editor**. Name it exactly `assistant`.
+2. Paste the contents of `supabase/functions/assistant/index.ts` and deploy (use **Deploy updates** if it already exists, and replace everything).
+3. In **Edge Functions > Secrets** add `GEMINI_API_KEY` (free key from aistudio.google.com). Optional: `GEMINI_MODEL` (default `gemini-2.5-flash`) and `GEMINI_FALLBACKS` (default `gemini-2.5-flash-lite,gemini-2.0-flash`, tried automatically when Google says the main model is busy).
+4. Error 546 or "very busy" means Google or the function was overloaded; this version retries and switches models by itself.
+
 ## Part 4: Publish the website
 
 Upload every file in this folder to your GitHub repository (including the new `config.js`, `backend.js`, `files.js`, and `SETUP.md`; the `supabase/` folder is optional on the website). Open the site and do a hard refresh (Ctrl+Shift+R).

@@ -5,12 +5,18 @@
 // Secrets (Edge Functions > Secrets):
 //   GEMINI_API_KEY   (required)  key from aistudio.google.com
 //   GEMINI_MODEL     (optional)  default "gemini-2.5-flash"
+//   GEMINI_FALLBACKS (optional)  comma list tried when the main model is busy; default "gemini-2.5-flash-lite,gemini-2.0-flash"
 //   ALLOWED_ORIGIN      (already set for the drive function)
 
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const ROLES = ["admin", "school_head", "teacher", "staff"];
 const MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
+const FALLBACKS = (Deno.env.get("GEMINI_FALLBACKS") || "gemini-2.5-flash-lite,gemini-2.0-flash")
+  .split(",").map((s) => s.trim()).filter(Boolean);
+const MODELS = [...new Set([MODEL, ...FALLBACKS])];
+const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);   // Google says "busy / try again"
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const ORIGIN = Deno.env.get("ALLOWED_ORIGIN") || "*";
 const HOURLY_LIMIT = 40;     // messages per user per hour
 const MAX_TURNS = 12;        // earlier messages kept for context
@@ -67,22 +73,51 @@ Deno.serve(async (req) => {
     if (msgs.some((m: any) => /\b\d{12}\b/.test(m.content)))
       return json({ error: "That looks like a learner reference number (LRN). Remove it and use a code like 'Learner A'." }, 400);
 
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "x-goog-api-key": key, "content-type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: msgs.map((m: any) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
-        generationConfig: { maxOutputTokens: 2048 },
-      }),
+    // Ask Gemini. When a model is busy (503/429), wait a moment and retry, then try the next model.
+    const payload = (model: string) => JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents: msgs.map((m: any) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+      generationConfig: {
+        maxOutputTokens: 2048,
+        // 2.5 models "think" first, which is slow and can use up the whole answer budget. Short advisory drafts don't need it.
+        ...(model.startsWith("gemini-2.5") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+      },
     });
-    const j = await r.json();
-    if (!r.ok) return json({ error: "AI service error: " + (j.error?.message || r.status) }, 502);
+    const deadline = Date.now() + 90_000;
+    let j: any = null, lastStatus = 0, lastMsg = "", ok = false;
+    outer: for (const model of MODELS) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        if (Date.now() > deadline) break outer;
+        let r: Response;
+        try {
+          r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: "POST",
+            headers: { "x-goog-api-key": key, "content-type": "application/json" },
+            body: payload(model),
+            signal: AbortSignal.timeout(25_000),
+          });
+        } catch (_) { lastStatus = 504; lastMsg = "timeout"; await sleep(800); continue; }
+        lastStatus = r.status;
+        j = await r.json().catch(() => ({}));
+        if (r.ok) { ok = true; break outer; }
+        lastMsg = j?.error?.message || "";
+        if (!RETRY_STATUS.has(r.status)) break outer;                 // key/quota/format problems won't fix themselves
+        await sleep(attempt === 0 ? 900 : 1800);
+      }
+    }
+    if (!ok) {
+      if (lastStatus === 429 || lastStatus === 503 || lastStatus === 504 || lastStatus === 500 || lastStatus === 502)
+        return json({ error: "The AI service is busy right now. Please try again in a minute." }, 503);
+      if (lastStatus === 400 || lastStatus === 403 || lastStatus === 404)
+        return json({ error: "The AI service rejected the request (" + lastStatus + "). Ask the admin to check the GEMINI_API_KEY and model name." }, 502);
+      return json({ error: "AI service error: " + (lastMsg || lastStatus) }, 502);
+    }
     if (j.promptFeedback?.blockReason) return json({ error: "The AI service could not answer that request. Try rewording it." }, 400);
     const reply = (j.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join("\n").trim();
 
     // Log that a chat happened (never the content).
-    await admin.from("audit_log").insert({ user_id: u.user.id, email: prof?.email ?? "", action: "assistant_chat", detail: { chars: msgs[msgs.length - 1].content.length } });
+    // A logging hiccup must never throw away a good answer.
+    try { await admin.from("audit_log").insert({ user_id: u.user.id, email: prof?.email ?? "", action: "assistant_chat", detail: { chars: msgs[msgs.length - 1].content.length } }); } catch (_) {}
     return json({ reply: reply || "I could not produce a reply. Please try again." });
   } catch (e) {
     return json({ error: String((e as Error).message || e) }, 500);

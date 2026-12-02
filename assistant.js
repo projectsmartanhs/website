@@ -23,9 +23,15 @@ form.addEventListener("submit",async e=>{
   try{
     const {data}=await B().client.auth.getSession();
     if(!data.session)throw new Error("Please sign in first.");
-    const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+data.session.access_token,apikey:cfg.SUPABASE_ANON_KEY},body:JSON.stringify({messages:history})});
+    const call=()=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+data.session.access_token,apikey:cfg.SUPABASE_ANON_KEY},body:JSON.stringify({messages:history})});
+    let res=await call();
+    /* 546/502/503/504 = the function was starting up or the AI was busy: wait a few seconds and try once more */
+    if([546,502,503,504].includes(res.status)){wait.textContent="Still working, one moment…";await new Promise(r=>setTimeout(r,3500));res=await call()}
     let j=null;try{j=await res.json()}catch(_){}
-    if(!res.ok)throw new Error((j&&j.error)||"Request failed ("+res.status+")");
+    if(!res.ok){
+      if([546,502,503,504].includes(res.status)&&!(j&&j.error))throw new Error("The assistant is busy or starting up. Please try again in a minute.");
+      throw new Error((j&&j.error)||"Request failed ("+res.status+")");
+    }
     wait.textContent=j.reply;history.push({role:"assistant",content:j.reply});
   }catch(err){wait.className="a-msg a-bad";wait.textContent=err.message;history.pop()}
   busy=false;ready();input.focus();body.scrollTop=body.scrollHeight;
