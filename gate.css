@@ -1,0 +1,28 @@
+/* Login gate: the whole app stays hidden until someone signs in */
+html.locked .app-shell,html.locked .assistant-panel{display:none!important}
+html.locked,html.locked body{overflow:hidden}
+#gate{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;
+  background:#1c5fa8 url("school-building.jpg") center/cover no-repeat;font-family:"Inter","DM Sans",sans-serif;overflow:auto}
+html.locked #gate{display:flex}
+#gate .g-card{width:min(570px,100%);background:#fff;border-radius:26px;padding:48px 48px 40px;box-shadow:0 24px 70px #0a1e3a40;color:#1c2b3d;margin:auto}
+#gate .g-logo{display:block;width:86px;height:86px;object-fit:contain;margin:0 auto 22px}
+#gate h1{font:700 30px "Lora","Playfair Display",Georgia,serif;letter-spacing:-.3px;text-align:center;margin:0 0 6px;color:#0f2540}
+#gate .g-sub{text-align:center;color:#4a5a6c;font-size:17px;margin:0 0 38px}
+#gate label.g-lab{display:block;font-weight:600;font-size:15px;margin:0 0 10px;color:#14263b}
+#gate .g-field{position:relative;margin-bottom:22px}
+#gate input.g-in{width:100%;height:58px;border:1px solid #dfe5ec;border-radius:12px;padding:0 18px;font-size:18px;color:#1c2b3d;background:#fff;outline:none}
+#gate input.g-in::placeholder{color:#8a97a6}
+#gate input.g-in:focus{border-color:#0b3a6e;box-shadow:0 0 0 3px #0b3a6e22}
+#gate .g-eye{position:absolute;right:8px;top:7px;height:44px;width:44px;border:0;background:transparent;color:#2d4259;display:grid;place-items:center;border-radius:10px}
+#gate .g-eye:hover{background:#f1f4f8}
+#gate .g-row{display:flex;justify-content:space-between;align-items:center;margin:0 0 26px;font-size:16px}
+#gate .g-row label{display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer}
+#gate .g-row input[type=checkbox]{width:20px;height:20px;accent-color:#0b3a6e}
+#gate .g-link{border:0;background:none;color:#0b3a6e;font-weight:600;font-size:16px;padding:0}
+#gate .g-link:hover{text-decoration:underline}
+#gate .g-btn{width:100%;height:54px;border:0;border-radius:12px;background:#0b3a6e;color:#fff;font:700 18px "Inter","DM Sans",sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:inset 0 -3px 0 #e0a800}
+#gate .g-btn:hover{background:#14508f}
+#gate .g-btn:disabled{opacity:.7;cursor:wait}
+#gate .g-err{min-height:20px;margin:-8px 0 14px;color:#b3112a;font-size:14px;text-align:center}
+#gate .g-foot{text-align:center;color:#6b7a8b;font-size:14px;line-height:1.5;margin:26px 0 0}
+@media(max-width:520px){#gate .g-card{padding:34px 22px 30px;border-radius:20px}#gate h1{font-size:25px}#gate .g-sub{font-size:15px;margin-bottom:28px}}

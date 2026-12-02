@@ -6,10 +6,13 @@
   <meta name="theme-color" content="#082a52" />
   <title>PROJECT SMART-ANHS | School Management System</title>
   <link rel="stylesheet" href="style.css?v=31" />
+  <link rel="stylesheet" href="gate.css?v=1" />
+  <script src="config.js?v=1"></script>
+  <script>if(window.SMART_BACKEND_ON)document.documentElement.classList.add("locked")</script>
   <link rel="icon" type="image/png" href="favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Lora:wght@700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
   <div class="app-shell">
@@ -182,7 +185,6 @@
     <div class="assistant-body"><div class="assistant-message">Hello! I can help authorized staff draft memos, minutes, report narratives, and lesson ideas, or organize notes.</div><div class="assistant-note">AI output is advisory only; final decisions remain with authorized school officials. Do not type learner names or LRN. Use codes like "Learner A".</div></div>
     <form class="assistant-input" id="assistantForm"><input id="assistantText" disabled maxlength="4000" autocomplete="off" placeholder="Sign in with Portal Login to chat" /><button id="assistantSend" disabled>↑</button></form>
   </div>
-  <script src="config.js?v=1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
   <script src="script.js?v=19"></script>
   <script src="admin.js?v=22"></script>
@@ -199,6 +201,7 @@
   <script src="home.js?v=6"></script>
   <script src="hero.js?v=1"></script>
   <script src="backend.js?v=2"></script>
+  <script src="gate.js?v=1"></script>
   <script src="files.js?v=2"></script>
   <script src="assistant.js?v=1"></script>
   <script src="search.js?v=4"></script>
