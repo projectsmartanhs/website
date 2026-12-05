@@ -57,7 +57,7 @@ $("#openAssistant").addEventListener("click",()=>$("#assistantPanel").classList.
 $("#closeAssistant").addEventListener("click",()=>$("#assistantPanel").classList.remove("show"));
 $("#quickReport").addEventListener("click",()=>goTo("reports"));
 $$(".report-action").forEach(btn=>btn.addEventListener("click",()=>showToast("Sample report preview is not connected yet.")));
-$("#saveSettings").addEventListener("click",()=>showToast("Demo settings saved for this preview only."));
+
 $("#notificationBtn").addEventListener("click",()=>showToast("You are all caught up in this demo."));
 $("#performancePeriod").addEventListener("change",()=>showToast("Chart period selector is a visual prototype."));
 $("#recordsBody").addEventListener("click",e=>{const b=e.target.closest("[data-record]");if(b)showToast("Record details preview is not connected yet.");});
