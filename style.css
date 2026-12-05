@@ -336,13 +336,13 @@ body.is-admin .hero-admin{display:flex;gap:8px;position:absolute;top:14px;right:
 
 /* Top banner: scrolling Project SMART-ANHS line (replaces the static line under the school name) */
 .site-title em{display:none}
-.top-ticker{overflow:hidden;background:linear-gradient(90deg,#052662,#032155 55%,#041f55);border-bottom:3px solid #f2b705;color:#fff;height:46px;display:flex;align-items:center}
+.top-ticker{overflow:hidden;background:linear-gradient(90deg,#052662,#032155 55%,#041f55);border-bottom:2px solid #f2b705;color:#fff;height:28px;display:flex;align-items:center}
 .ticker-track{display:flex;width:max-content;animation:ticker 45s linear infinite}
 .top-ticker:hover .ticker-track{animation-play-state:paused}
 .ticker-group{display:flex;flex:none}
-.ticker-group span{flex:none;padding-right:120px;font:700 14px/1 Manrope,"DM Sans",sans-serif;letter-spacing:.1px;white-space:nowrap}
+.ticker-group span{flex:none;padding-right:80px;font:600 11px/1 Manrope,"DM Sans",sans-serif;letter-spacing:.1px;white-space:nowrap}
 @keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(max-width:560px){.top-ticker{height:40px}.ticker-group span{font-size:13px;padding-right:80px}}
+@media(max-width:560px){.top-ticker{height:26px}.ticker-group span{font-size:10px;padding-right:50px}}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none;width:auto;margin:auto}.ticker-group+.ticker-group,.ticker-group span+span{display:none}.ticker-group span{padding:0 14px;white-space:normal;text-align:center}}
 
 /* Removed from view: school year chip, notification bell, and user avatar */
