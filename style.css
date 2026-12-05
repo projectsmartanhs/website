@@ -293,14 +293,14 @@ body.is-admin .hero-admin{display:flex;gap:8px;position:absolute;top:14px;right:
 /* ===== Home landing (hero, key numbers, weather) ===== */
 #page-dashboard>.welcome-row,#page-dashboard>.hero-banner{display:none}
 #homeLanding[hidden]{display:none}
-.home-hero{position:relative;overflow:hidden;min-height:540px;display:flex;align-items:center;color:#fff;background:#082a52}
-.home-hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(95deg,#06213fe8 0%,#082a52cc 45%,#082a5266 75%,#082a5230 100%)}
-.home-hero-in{position:relative;z-index:2;padding:64px 38px;max-width:880px}
-.home-pill{display:inline-flex;align-items:center;gap:9px;background:#3b3a1d99;border:1px solid #e8c63b66;color:#f2d64b;border-radius:999px;padding:8px 16px;font:700 13px Manrope,sans-serif}
+.home-hero{position:relative;overflow:hidden;min-height:430px;display:flex;align-items:center;color:#fff;background:#082a52}
+.home-hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(95deg,#06213fdb 0%,#082a52b3 38%,#082a5258 68%,#082a5226 100%)}
+.home-hero-in{position:relative;z-index:2;padding:52px 48px;max-width:1000px}
+.home-pill{display:inline-flex;align-items:center;gap:9px;background:#3b3a1d99;border:1px solid #e8c63b66;color:#f2d64b;border-radius:999px;padding:7px 14px;font:700 12px Manrope,sans-serif}
 .home-pill i{width:8px;height:8px;border-radius:50%;background:#f2d64b}
-.home-hero h2{font:800 clamp(38px,7vw,74px)/1.03 Manrope,sans-serif;letter-spacing:-2px;margin:26px 0 22px;color:#fff}
+.home-hero h2{font:800 clamp(30px,4.6vw,56px)/1.08 Manrope,sans-serif;letter-spacing:-1.4px;margin:20px 0 16px;color:#fff}
 .home-hero h2 em{display:block;font-style:normal;color:#e8c63b}
-.home-hero p{max-width:680px;font-size:clamp(16px,2vw,21px);line-height:1.6;color:#e3ecf6;margin:0 0 30px}
+.home-hero p{max-width:620px;font-size:clamp(14px,1.35vw,18px);line-height:1.6;color:#e3ecf6;margin:0}
 .home-cta{display:flex;flex-wrap:wrap;gap:14px}
 .home-cta button{border-radius:8px;padding:16px 22px;font:800 13px Manrope,sans-serif;letter-spacing:.3px;cursor:pointer}
 .cta-gold{background:#e8c63b;color:#082a52;border:0}.cta-gold:hover{background:#f2d64b}
@@ -332,7 +332,7 @@ body.is-admin .hero-admin{display:flex;gap:8px;position:absolute;top:14px;right:
 .wx-links{display:flex;flex-wrap:wrap;gap:10px;padding:18px 28px 6px}
 .wx-links a{color:#fff;text-decoration:none;font:700 13px Manrope,sans-serif;border:1px solid #ffffff40;background:#ffffff14;border-radius:8px;padding:10px 14px}.wx-links a:hover{background:#ffffff2a}
 .wx-note{margin:0;padding:6px 28px 22px;font-size:12px;line-height:1.6;color:#8fb2d6}
-@media(max-width:800px){.home-hero{min-height:460px}.home-hero-in{padding:44px 20px}.home-stats{grid-template-columns:repeat(2,1fr);padding:28px 20px}.wx-main{grid-template-columns:1fr}.wx-days{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:800px){.home-hero{min-height:380px}.home-hero-in{padding:40px 20px}.home-stats{grid-template-columns:repeat(2,1fr);padding:28px 20px}.wx-main{grid-template-columns:1fr}.wx-days{grid-template-columns:repeat(3,1fr)}}
 
 /* Top banner: scrolling Project SMART-ANHS line (replaces the static line under the school name) */
 .site-title em{display:none}
